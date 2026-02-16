@@ -1002,7 +1002,8 @@
         const SUPABASE_URL = 'https://mbophudnnauwcangbnsz.supabase.co';
         const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1ib3BodWRubmF1d2NhbmdibnN6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzEyMDgwMjcsImV4cCI6MjA4Njc4NDAyN30.ubsyJjHUo-_3Bvggv2ux5aNFDoGf_4O_8SwogfAuaQA';
 
-        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        const { createClient } = supabase;
+        const supabaseClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
         const messageForm = document.getElementById('messageForm');
         const messagesDisplay = document.getElementById('messagesDisplay');
@@ -1010,8 +1011,8 @@
         // Load messages from Supabase
         async function loadMessages() {
             try {
-                const { data, error } = await supabase
-                    .from('messages')
+                const { data, error } = await supabaseClient
+                    .from('Julia message board')
                     .select('*')
                     .order('created_at', { ascending: false });
 
@@ -1071,8 +1072,8 @@
             submitBtn.textContent = 'Sending...';
 
             try {
-                const { data, error } = await supabase
-                    .from('messages')
+                const { data, error } = await supabaseClient
+                    .from('Julia message board')
                     .insert([
                         { name: userName, message: userMessage }
                     ])
