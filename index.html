@@ -8,6 +8,9 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 
+    <!-- Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
     <style>
         :root {
             --golden: #FFB84D;
@@ -995,14 +998,30 @@
             observer.observe(content);
         });
 
-        // Message Board Functionality
+        // Message Board Functionality with Supabase
+        const SUPABASE_URL = 'https://mbophudnnauwcangbnsz.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1ib3BodWRubmF1d2NhbmdibnN6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzEyMDgwMjcsImV4cCI6MjA4Njc4NDAyN30.ubsyJjHUo-_3Bvggv2ux5aNFDoGf_4O_8SwogfAuaQA';
+
+        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
         const messageForm = document.getElementById('messageForm');
         const messagesDisplay = document.getElementById('messagesDisplay');
 
-        // Load messages from localStorage
-        function loadMessages() {
-            const messages = JSON.parse(localStorage.getItem('juliaMessages') || '[]');
-            displayMessages(messages);
+        // Load messages from Supabase
+        async function loadMessages() {
+            try {
+                const { data, error } = await supabase
+                    .from('messages')
+                    .select('*')
+                    .order('created_at', { ascending: false });
+
+                if (error) throw error;
+
+                displayMessages(data || []);
+            } catch (error) {
+                console.error('Error loading messages:', error);
+                messagesDisplay.innerHTML = '<p class="no-messages">Unable to load messages. Please try again later.</p>';
+            }
         }
 
         // Display messages
@@ -1012,17 +1031,15 @@
                 return;
             }
 
-            messagesDisplay.innerHTML = messages
-                .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))
-                .map(msg => `
-                    <div class="user-message-card">
-                        <div class="message-header">
-                            <span class="message-name">${escapeHtml(msg.name)}</span>
-                            <span class="message-date">${formatDate(msg.timestamp)}</span>
-                        </div>
-                        <p class="message-text">${escapeHtml(msg.message)}</p>
+            messagesDisplay.innerHTML = messages.map(msg => `
+                <div class="user-message-card">
+                    <div class="message-header">
+                        <span class="message-name">${escapeHtml(msg.name)}</span>
+                        <span class="message-date">${formatDate(msg.created_at)}</span>
                     </div>
-                `).join('');
+                    <p class="message-text">${escapeHtml(msg.message)}</p>
+                </div>
+            `).join('');
         }
 
         // Format date
@@ -1040,7 +1057,7 @@
         }
 
         // Handle form submission
-        messageForm.addEventListener('submit', function(e) {
+        messageForm.addEventListener('submit', async function(e) {
             e.preventDefault();
 
             const userName = document.getElementById('userName').value.trim();
@@ -1048,27 +1065,37 @@
 
             if (!userName || !userMessage) return;
 
-            // Get existing messages
-            const messages = JSON.parse(localStorage.getItem('juliaMessages') || '[]');
+            // Disable submit button to prevent double submission
+            const submitBtn = messageForm.querySelector('.submit-btn');
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Sending...';
 
-            // Add new message
-            messages.push({
-                name: userName,
-                message: userMessage,
-                timestamp: new Date().toISOString()
-            });
+            try {
+                const { data, error } = await supabase
+                    .from('messages')
+                    .insert([
+                        { name: userName, message: userMessage }
+                    ])
+                    .select();
 
-            // Save to localStorage
-            localStorage.setItem('juliaMessages', JSON.stringify(messages));
+                if (error) throw error;
 
-            // Clear form
-            messageForm.reset();
+                // Clear form
+                messageForm.reset();
 
-            // Reload messages
-            displayMessages(messages);
+                // Reload messages
+                await loadMessages();
 
-            // Scroll to messages
-            messagesDisplay.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                // Scroll to messages
+                messagesDisplay.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            } catch (error) {
+                console.error('Error submitting message:', error);
+                alert('Sorry, there was a problem sending your message. Please try again.');
+            } finally {
+                // Re-enable submit button
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Send Message 💛';
+            }
         });
 
         // Load messages on page load
