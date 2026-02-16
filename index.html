@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Julia's California Adventure! 🌞</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --golden: #FFB84D;
+            --sunset-orange: #FF6B35;
+            --ocean-blue: #2A9D8F;
+            --sky-blue: #87CEEB;
+            --sand: #F4E4C1;
+            --redwood: #5D4E37;
+            --cream: #FFF9F0;
+            --warm-white: #FFFEF7;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--cream);
+            color: var(--redwood);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 150%;
+            height: 150%;
+            background:
+                repeating-conic-gradient(
+                    from 0deg at 50% 50%,
+                    rgba(255, 184, 77, 0.3) 0deg,
+                    rgba(255, 184, 77, 0) 3deg,
+                    rgba(255, 184, 77, 0) 6deg
+                );
+            animation: rotate 60s linear infinite;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        @keyframes rotate {
+            from { transform: translate(-50%, -50%) rotate(0deg); }
+            to { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+
+        .hero-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+
+        .hero-background img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .hero-content {
+            position: absolute;
+            bottom: 10%;
+            left: 5%;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 2.5rem 3rem;
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+            max-width: 500px;
+        }
+
+        .hero h1 {
+            font-family: 'Fredoka', sans-serif;
+            font-size: clamp(3rem, 10vw, 6rem);
+            font-weight: 700;
+            color: var(--warm-white);
+            text-shadow: 3px 3px 8px rgba(0,0,0,0.5);
+            margin-bottom: 1rem;
+            line-height: 1.1;
+        }
+
+        .hero-subtitle {
+            font-family: 'Fredoka', sans-serif;
+            font-size: clamp(1.5rem, 4vw, 2.5rem);
+            color: var(--warm-white);
+            margin-bottom: 2rem;
+            text-shadow: 2px 2px 6px rgba(0,0,0,0.5);
+        }
+
+        .scroll-indicator {
+            position: absolute;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            animation: bounce 2s infinite;
+            font-size: 2rem;
+            color: var(--warm-white);
+            opacity: 0.9;
+            z-index: 2;
+            cursor: pointer;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateX(-50%) translateY(0); }
+            40% { transform: translateX(-50%) translateY(-20px); }
+            60% { transform: translateX(-50%) translateY(-10px); }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Wave Divider */
+        .wave {
+            position: relative;
+            width: 100%;
+            height: 80px;
+            margin-top: -1px;
+        }
+
+        .wave svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* Section Styling */
+        section {
+            padding: 3rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            font-family: 'Fredoka', sans-serif;
+            font-size: clamp(2rem, 5vw, 3rem);
+            color: var(--ocean-blue);
+            text-align: center;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+
+        .section-title::after {
+            content: '';
+            display: block;
+            width: 100px;
+            height: 4px;
+            background: linear-gradient(90deg, var(--golden), var(--sunset-orange));
+            margin: 1rem auto 0;
+            border-radius: 2px;
+        }
+
+        /* Messages Section */
+        .messages-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .message-card {
+            background: var(--warm-white);
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow:
+                0 10px 30px rgba(0,0,0,0.1),
+                0 0 0 1px rgba(255, 184, 77, 0.3);
+            transform: rotate(-1deg);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .message-card:nth-child(even) {
+            transform: rotate(1deg);
+        }
+
+        .message-card:hover {
+            transform: rotate(0deg) translateY(-5px);
+            box-shadow:
+                0 15px 40px rgba(0,0,0,0.15),
+                0 0 0 2px var(--golden);
+        }
+
+        .message-card h3 {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1.5rem;
+            color: var(--ocean-blue);
+            margin-bottom: 1rem;
+        }
+
+        .message-card p {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: var(--redwood);
+            font-style: italic;
+        }
+
+        /* Tabs Section */
+        .tabs-container {
+            margin-top: 2rem;
+        }
+
+        .tab-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            justify-content: center;
+            margin-bottom: 2rem;
+        }
+
+        .tab-btn {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1rem;
+            padding: 1rem 2rem;
+            border: none;
+            background: var(--warm-white);
+            color: var(--ocean-blue);
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            font-weight: 500;
+        }
+
+        .tab-btn:hover {
+            background: var(--golden);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0,0,0,0.15);
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, var(--ocean-blue), var(--sky-blue));
+            color: white;
+            box-shadow: 0 6px 20px rgba(42, 157, 143, 0.3);
+        }
+
+        .tab-content {
+            display: none;
+            background: var(--warm-white);
+            padding: 2.5rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            animation: fadeIn 0.5s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .tab-content-split {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .tab-image {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+            border-radius: 15px;
+        }
+
+        .tab-text h4 {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1.5rem;
+            color: var(--ocean-blue);
+            margin-bottom: 1rem;
+        }
+
+        .tab-text p {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: var(--redwood);
+        }
+
+        .ca-icons-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .icon-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 1.5rem;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            font-size: 3rem;
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        .icon-item:hover {
+            transform: translateY(-5px);
+        }
+
+        .icon-item span {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1rem;
+            color: var(--ocean-blue);
+            margin-top: 0.5rem;
+        }
+
+        /* Adventure Tabs */
+        .adventure-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            justify-content: center;
+            margin-bottom: 2rem;
+        }
+
+        .adventure-tab-btn {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1rem;
+            padding: 1rem 2rem;
+            border: none;
+            background: var(--warm-white);
+            color: var(--ocean-blue);
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            font-weight: 500;
+        }
+
+        .adventure-tab-btn:hover {
+            background: var(--golden);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0,0,0,0.15);
+        }
+
+        .adventure-tab-btn.active {
+            background: linear-gradient(135deg, var(--sunset-orange), var(--golden));
+            color: white;
+            box-shadow: 0 6px 20px rgba(255, 107, 53, 0.3);
+        }
+
+        .adventure-content {
+            display: none;
+            background: var(--warm-white);
+            padding: 2.5rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            animation: fadeIn 0.5s ease;
+        }
+
+        .adventure-content.active {
+            display: block;
+        }
+
+        .adventure-description {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: var(--redwood);
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .photo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .photo-item {
+            position: relative;
+            background: white;
+            padding: 1rem;
+            box-shadow:
+                0 4px 6px rgba(0,0,0,0.1),
+                0 10px 20px rgba(0,0,0,0.1);
+            transform: rotate(-2deg);
+            transition: all 0.3s ease;
+        }
+
+        .photo-item:nth-child(even) {
+            transform: rotate(2deg);
+        }
+
+        .photo-item:hover {
+            transform: rotate(0deg) scale(1.05);
+            box-shadow:
+                0 10px 20px rgba(0,0,0,0.15),
+                0 20px 40px rgba(0,0,0,0.15);
+            z-index: 10;
+        }
+
+        .photo-item img {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            object-position: center 40%;
+            display: block;
+            border-radius: 5px;
+        }
+
+        .caption {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 0.95rem;
+            color: var(--redwood);
+            text-align: center;
+            margin-top: 0.75rem;
+            line-height: 1.4;
+        }
+
+        /* Questions Section */
+        .questions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .question-bubble {
+            background: linear-gradient(135deg, var(--sky-blue), var(--ocean-blue));
+            color: white;
+            padding: 2rem;
+            border-radius: 30px;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1.2rem;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            transform: rotate(-1deg);
+            transition: all 0.3s ease;
+        }
+
+        .question-bubble:nth-child(even) {
+            transform: rotate(1deg);
+            background: linear-gradient(135deg, var(--golden), var(--sunset-orange));
+        }
+
+        .question-bubble:hover {
+            transform: rotate(0deg) scale(1.05);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+        }
+
+        /* Footer */
+        footer {
+            background: linear-gradient(135deg, var(--ocean-blue), var(--sky-blue));
+            color: white;
+            text-align: center;
+            padding: 3rem 2rem;
+            margin-top: 4rem;
+        }
+
+        footer p {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        footer .date {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 3rem;
+            }
+
+            .hero-content {
+                bottom: 5%;
+                right: 50%;
+                transform: translateX(50%);
+                max-width: 90%;
+                padding: 2rem;
+            }
+
+            section {
+                padding: 3rem 1.5rem;
+            }
+
+            .photo-grid {
+                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+                gap: 1.5rem;
+            }
+
+            .tab-buttons {
+                flex-direction: column;
+            }
+
+            .tab-btn {
+                width: 100%;
+            }
+
+            .tab-content-split {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-background">
+            <img src="images/IMG_1563.jpeg" alt="Golden State of Mind">
+        </div>
+        <div class="hero-content">
+            <h1>Hi from California!</h1>
+            <p class="hero-subtitle">Julia's Golden State Adventure 🌞</p>
+        </div>
+        <div class="scroll-indicator">↓</div>
+    </section>
+
+    <!-- Wave Divider -->
+    <div class="wave">
+        <svg viewBox="0 0 1200 120" preserveAspectRatio="none">
+            <path d="M0,50 Q300,100 600,50 T1200,50 L1200,120 L0,120 Z" fill="#FFF9F0"/>
+        </svg>
+    </div>
+
+    <!-- Messages Section -->
+    <section id="messages">
+        <h2 class="section-title">Messages from Julia</h2>
+        <div class="messages-grid">
+            <div class="message-card">
+                <h3>To Ms. Ragno & Ms. Davide 💛</h3>
+                <p>Dear Ms. Ragno and Ms. Davide, I miss you so much! California is really fun but I think about our class all the time. Thank you for being the best teachers ever and for the Valentine's Day cards! Love, Julia</p>
+            </div>
+            <div class="message-card">
+                <h3>To My Classmates 🌈</h3>
+                <p>Hi friends! I miss you. I miss all of you! California is pretty cool but it's not the same without you guys. I hope you're having fun at school. I really liked the Valentine's Day cards that you sent! Please keep it up. Love, Julia</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Julia in California Section -->
+    <section id="new-life">
+        <h2 class="section-title">Julia in California</h2>
+        <div class="tabs-container">
+            <div class="tab-buttons">
+                <button class="tab-btn active" onclick="openTab(event, 'school')">My School</button>
+                <button class="tab-btn" onclick="openTab(event, 'town')">My Town</button>
+                <button class="tab-btn" onclick="openTab(event, 'miss')">Things I Miss</button>
+                <button class="tab-btn" onclick="openTab(event, 'cool')">Cool Things About CA</button>
+            </div>
+
+            <div id="school" class="tab-content active">
+                <div class="tab-content-split">
+                    <img src="images/Neil Cummins.jpg" alt="Neil Cummins Elementary School" class="tab-image">
+                    <div class="tab-text">
+                        <h4>My School 📚</h4>
+                        <p><strong>I go to Neil Cummins Elementary School and I'm in Ms. Suter's class!</strong></p>
+                        <p>The weather is great and our hallways are outside. We have a skate park right next to school and we are able to play outside every day.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="town" class="tab-content">
+                <div class="tab-content-split">
+                    <img src="images/Larkspur.jpg" alt="Larkspur, California" class="tab-image">
+                    <div class="tab-text">
+                        <h4>My Town: Larkspur 🏡</h4>
+                        <p>I live in Larkspur, California! It's a small town near San Francisco. There are lots of hills and trees everywhere. We can see Mount Tamalpais from our house - it's a really big mountain! Larkspur has a cute downtown with shops and restaurants. My favorite thing is that we can walk to get ice cream. It's sunny here almost every day, which is really different from New York!</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="miss" class="tab-content">
+                <div class="tab-content-split">
+                    <img src="images/central-school-larchmont-ny-primaryphoto.jpg" alt="Central School, Larchmont NY" class="tab-image">
+                    <div class="tab-text">
+                        <h4>Things I Miss About New York 💙</h4>
+                        <p>I miss Mamaroneck, Red Plum restaurant, Longford's ice cream, Flint Park, playing with my friends from school and, of course, Central! I also miss that we don't really have sledding here.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="cool" class="tab-content">
+                <h4 style="font-family: 'Fredoka', sans-serif; font-size: 1.5rem; color: var(--ocean-blue); margin-bottom: 1rem; text-align: center;">Cool Things About California 🌟</h4>
+                <div class="ca-icons-grid">
+                    <div class="icon-item">🌲<span>Redwood Forests</span></div>
+                    <div class="icon-item">🏖️<span>Beautiful Beaches</span></div>
+                    <div class="icon-item">⛰️<span>Mountains</span></div>
+                    <div class="icon-item">🏰<span>Disneyland</span></div>
+                    <div class="icon-item">🍇<span>Wineries</span></div>
+                    <div class="icon-item">🏜️<span>Deserts</span></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Adventures Section -->
+    <section id="adventures">
+        <h2 class="section-title">Our Adventures</h2>
+
+        <div class="adventure-tabs">
+            <button class="adventure-tab-btn active" onclick="openAdventure(event, 'sf')">🌉 Around SF</button>
+            <button class="adventure-tab-btn" onclick="openAdventure(event, 'hiking')">🥾 Hiking</button>
+            <button class="adventure-tab-btn" onclick="openAdventure(event, 'skiing')">⛷️ Skiing</button>
+            <button class="adventure-tab-btn" onclick="openAdventure(event, 'superbowl')">🏈 Super Bowl</button>
+            <button class="adventure-tab-btn" onclick="openAdventure(event, 'food')">🍦 Yummy Food</button>
+        </div>
+
+        <div id="sf" class="adventure-content active">
+            <p class="adventure-description">San Francisco is a fun place, way smaller than New York but a lot more mountains. We can ride the ferry from where we live in Marin County to the city! There are lots of giant redwood trees which are the tallest trees in the world.</p>
+            <div class="photo-grid">
+                <div class="photo-item">
+                    <img src="images/IMG_1563.jpeg" alt="Golden State of Mind">
+                    <p class="caption">At the ferry terminal - "Golden State of Mind"!</p>
+                </div>
+                <div class="photo-item">
+                    <img src="images/IMG_5108.jpeg" alt="San Francisco trolley">
+                    <p class="caption">Taking the San Francisco trolley!</p>
+                </div>
+                <div class="photo-item">
+                    <img src="images/230749A6-1E04-46C2-909C-7784AAB6B3C9_1_105_c.jpeg" alt="Julia bus">
+                    <p class="caption">Found the perfect bus with my name on it!</p>
+                </div>
+                <div class="photo-item">
+                    <img src="images/9B3550AD-7C00-47A7-B2F2-7CB446D8E092_1_105_c.jpeg" alt="Thank you letters">
+                    <p class="caption">Thank you for the letters, friends!</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="hiking" class="adventure-content">
+            <p class="adventure-description">Our family loves hiking all around Marin and the Bay Area. The mountains go straight down into beautiful rocky beaches with the Pacific Ocean and it's really beautiful. Plus, there are lots of forests with really tall redwood trees.</p>
+            <div class="photo-grid">
+                <div class="photo-item">
+                    <img src="images/IMG_5148.jpeg" alt="Log crossing">
+                    <p class="caption">Hiking in Marin - look at that log!</p>
+                </div>
+                <div class="photo-item">
+                    <img src="images/3CCD0BA0-2CEF-49AA-9084-1B59029659FE_4_5005_c.jpeg" alt="Tennessee Beach">
+                    <p class="caption">Tennessee Beach adventure</p>
+                </div>
+                <div class="photo-item">
+                    <img src="images/9E73AB32-4C8B-403A-B9A8-DBB53D1B18A2_1_105_c.jpeg" alt="Muir Woods family">
+                    <p class="caption">Family trip to Muir Woods!</p>
+                </div>
+                <div class="photo-item">
+                    <img src="images/IMG_5142.jpeg" alt="Giant redwood trees">
+                    <p class="caption">These redwood trees are SO tall!</p>
+                </div>
+                <div class="photo-item">
+                    <img src="images/IMG_4933.jpeg" alt="Redwood forest with mom">
+                    <p class="caption">Exploring the redwoods with mom</p>
+                </div>
+                <div class="photo-item">
+                    <img src="images/IMG_1466.jpeg" alt="Hiking at sunset">
+                    <p class="caption">Hiking with mom at sunset</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="skiing" class="adventure-content">
+            <p class="adventure-description">We went skiing in Lake Tahoe at Palisades. I am trying to get really good!</p>
+            <div class="photo-grid">
+                <div class="photo-item">
+                    <img src="images/IMG_1376.jpeg" alt="Kids skiing Palisades">
+                    <p class="caption">Me and my brother skiing at Palisades!</p>
+                </div>
+                <div class="photo-item">
+                    <img src="images/IMG_1361.jpeg" alt="On the slopes">
+                    <p class="caption">On the slopes at Lake Tahoe</p>
+                </div>
+                <div class="photo-item">
+                    <img src="images/IMG_5006.jpeg" alt="Skiing with mom">
+                    <p class="caption">Skiing with mom</p>
+                </div>
+                <div class="photo-item">
+                    <img src="images/IMG_5025.jpeg" alt="Lake Tahoe sunset">
+                    <p class="caption">Lake Tahoe sunset in January - so pretty!</p>
+                </div>
+                <div class="photo-item">
+                    <img src="images/IMG_4997.jpeg" alt="Gondola ride">
+                    <p class="caption">Riding the gondola at Alpine Meadows</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="superbowl" class="adventure-content">
+            <p class="adventure-description">The Super Bowl was in San Francisco. While we didn't go, we went to a Super Bowl expo and a party that were fun where we got to try out the uniforms of different teams.</p>
+            <div class="photo-grid">
+                <div class="photo-item">
+                    <img src="images/0E72B515-7729-4FB9-93D0-4E6555507B3B_1_105_c.jpeg" alt="Super Bowl cutout">
+                    <p class="caption">At the Super Bowl expo!</p>
+                </div>
+                <div class="photo-item">
+                    <img src="images/6EFF1373-F718-4922-965F-58F8EDD2CE25_1_105_c.jpeg" alt="Bucs helmet">
+                    <p class="caption">Supporting the Bucs!</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="food" class="adventure-content">
+            <p class="adventure-description">There's lots of yummy food here in San Francisco, just like there is in Mamaroneck and Larchmont!</p>
+            <div class="photo-grid">
+                <div class="photo-item">
+                    <img src="images/IMG_5223.jpeg" alt="Frozen yogurt">
+                    <p class="caption">Yummy frozen yogurt with mom!</p>
+                </div>
+                <div class="photo-item">
+                    <img src="images/IMG_1045.jpeg" alt="Baking banana bread">
+                    <p class="caption">Baking banana bread at home</p>
+                </div>
+                <div class="photo-item">
+                    <img src="images/738D47CC-C08A-4430-BC4B-DA1D30F3AB0F_1_105_c.jpeg" alt="Cinnamon roll">
+                    <p class="caption">The best cinnamon roll ever!</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Questions Section -->
+    <section id="questions">
+        <h2 class="section-title">Questions for You!</h2>
+        <div class="questions-grid">
+            <div class="question-bubble">How has school been going?</div>
+            <div class="question-bubble">Has it snowed a ton?</div>
+            <div class="question-bubble">What's the best thing that happened at school?</div>
+            <div class="question-bubble">Are there any new kids in second grade?</div>
+            <div class="question-bubble">What do you want to know about California?</div>
+            <div class="question-bubble">Will you FaceTime me? My dad's number is 617-515-9085</div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <p>Love from California! 🌞💛</p>
+        <p class="date">- Julia, February 2026</p>
+    </footer>
+
+    <script>
+        function openTab(evt, tabName) {
+            const tabContents = document.getElementsByClassName('tab-content');
+            for (let i = 0; i < tabContents.length; i++) {
+                tabContents[i].classList.remove('active');
+            }
+
+            const tabBtns = document.getElementsByClassName('tab-btn');
+            for (let i = 0; i < tabBtns.length; i++) {
+                tabBtns[i].classList.remove('active');
+            }
+
+            document.getElementById(tabName).classList.add('active');
+            evt.currentTarget.classList.add('active');
+        }
+
+        function openAdventure(evt, adventureName) {
+            const adventureContents = document.getElementsByClassName('adventure-content');
+            for (let i = 0; i < adventureContents.length; i++) {
+                adventureContents[i].classList.remove('active');
+            }
+
+            const adventureBtns = document.getElementsByClassName('adventure-tab-btn');
+            for (let i = 0; i < adventureBtns.length; i++) {
+                adventureBtns[i].classList.remove('active');
+            }
+
+            document.getElementById(adventureName).classList.add('active');
+            evt.currentTarget.classList.add('active');
+        }
+
+        document.querySelector('.scroll-indicator').addEventListener('click', function() {
+            document.querySelector('#messages').scrollIntoView({ behavior: 'smooth' });
+        });
+
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver(function(entries) {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.adventure-content').forEach(content => {
+            content.style.opacity = '0';
+            content.style.transform = 'translateY(30px)';
+            content.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+            observer.observe(content);
+        });
+    </script>
+</body>
+</html>
