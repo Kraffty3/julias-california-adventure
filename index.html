@@ -486,6 +486,146 @@
             box-shadow: 0 15px 35px rgba(0,0,0,0.2);
         }
 
+        /* Message Board */
+        .message-form-container {
+            max-width: 600px;
+            margin: 0 auto 3rem;
+            background: var(--warm-white);
+            padding: 2.5rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .message-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .form-group label {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1.1rem;
+            color: var(--ocean-blue);
+            font-weight: 600;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            font-family: 'DM Sans', sans-serif;
+            font-size: 1rem;
+            padding: 1rem;
+            border: 2px solid var(--sand);
+            border-radius: 12px;
+            background: white;
+            color: var(--redwood);
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--golden);
+            box-shadow: 0 0 0 3px rgba(255, 184, 77, 0.2);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .submit-btn {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1.2rem;
+            padding: 1rem 2rem;
+            border: none;
+            background: linear-gradient(135deg, var(--golden), var(--sunset-orange));
+            color: white;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 20px rgba(255, 107, 53, 0.3);
+            font-weight: 600;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(255, 107, 53, 0.4);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .messages-display {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-top: 3rem;
+        }
+
+        .user-message-card {
+            background: var(--warm-white);
+            padding: 1.5rem;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border-left: 4px solid var(--golden);
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .user-message-card .message-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .user-message-card .message-name {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1.2rem;
+            color: var(--ocean-blue);
+            font-weight: 600;
+        }
+
+        .user-message-card .message-date {
+            font-size: 0.85rem;
+            color: var(--redwood);
+            opacity: 0.7;
+        }
+
+        .user-message-card .message-text {
+            font-size: 1rem;
+            line-height: 1.6;
+            color: var(--redwood);
+        }
+
+        .no-messages {
+            text-align: center;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1.2rem;
+            color: var(--ocean-blue);
+            opacity: 0.6;
+            padding: 2rem;
+        }
+
         /* Footer */
         footer {
             background: linear-gradient(135deg, var(--ocean-blue), var(--sky-blue));
@@ -594,7 +734,7 @@
                     <img src="images/Neil Cummins.jpg" alt="Neil Cummins Elementary School" class="tab-image">
                     <div class="tab-text">
                         <h4>My School 📚</h4>
-                        <p><strong>I go to Neil Cummins Elementary School and I'm in Ms. Suter's class!</strong></p>
+                        <p><strong>I go to Neil Cummins Elementary School and I'm in Ms. Suther's class!</strong></p>
                         <p>The weather is great and our hallways are outside. We have a skate park right next to school and we are able to play outside every day.</p>
                     </div>
                 </div>
@@ -770,6 +910,29 @@
         </div>
     </section>
 
+    <!-- Message Board Section -->
+    <section id="message-board">
+        <h2 class="section-title">Leave Me a Message! 💌</h2>
+
+        <div class="message-form-container">
+            <form id="messageForm" class="message-form">
+                <div class="form-group">
+                    <label for="userName">Your Name:</label>
+                    <input type="text" id="userName" name="userName" required placeholder="Enter your name">
+                </div>
+                <div class="form-group">
+                    <label for="userMessage">Your Message:</label>
+                    <textarea id="userMessage" name="userMessage" required placeholder="Write a message for Julia..." rows="4"></textarea>
+                </div>
+                <button type="submit" class="submit-btn">Send Message 💛</button>
+            </form>
+        </div>
+
+        <div id="messagesDisplay" class="messages-display">
+            <!-- Messages will appear here -->
+        </div>
+    </section>
+
     <!-- Footer -->
     <footer>
         <p>Love from California! 🌞💛</p>
@@ -831,6 +994,85 @@
             content.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
             observer.observe(content);
         });
+
+        // Message Board Functionality
+        const messageForm = document.getElementById('messageForm');
+        const messagesDisplay = document.getElementById('messagesDisplay');
+
+        // Load messages from localStorage
+        function loadMessages() {
+            const messages = JSON.parse(localStorage.getItem('juliaMessages') || '[]');
+            displayMessages(messages);
+        }
+
+        // Display messages
+        function displayMessages(messages) {
+            if (messages.length === 0) {
+                messagesDisplay.innerHTML = '<p class="no-messages">No messages yet. Be the first to leave one! 🌟</p>';
+                return;
+            }
+
+            messagesDisplay.innerHTML = messages
+                .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))
+                .map(msg => `
+                    <div class="user-message-card">
+                        <div class="message-header">
+                            <span class="message-name">${escapeHtml(msg.name)}</span>
+                            <span class="message-date">${formatDate(msg.timestamp)}</span>
+                        </div>
+                        <p class="message-text">${escapeHtml(msg.message)}</p>
+                    </div>
+                `).join('');
+        }
+
+        // Format date
+        function formatDate(timestamp) {
+            const date = new Date(timestamp);
+            const options = { month: 'long', day: 'numeric', year: 'numeric' };
+            return date.toLocaleDateString('en-US', options);
+        }
+
+        // Escape HTML to prevent XSS
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Handle form submission
+        messageForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const userName = document.getElementById('userName').value.trim();
+            const userMessage = document.getElementById('userMessage').value.trim();
+
+            if (!userName || !userMessage) return;
+
+            // Get existing messages
+            const messages = JSON.parse(localStorage.getItem('juliaMessages') || '[]');
+
+            // Add new message
+            messages.push({
+                name: userName,
+                message: userMessage,
+                timestamp: new Date().toISOString()
+            });
+
+            // Save to localStorage
+            localStorage.setItem('juliaMessages', JSON.stringify(messages));
+
+            // Clear form
+            messageForm.reset();
+
+            // Reload messages
+            displayMessages(messages);
+
+            // Scroll to messages
+            messagesDisplay.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+
+        // Load messages on page load
+        loadMessages();
     </script>
 </body>
 </html>
